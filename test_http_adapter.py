@@ -5,7 +5,8 @@ from policy import Bucket
 class BoundaryTests(unittest.TestCase):
     def setUp(self):
         self.identity = Identity('a', 'u', frozenset({'read'}))
-        self.records = {('a','1'): {'tenant':'a','owner':'u','secret':'hidden'}, ('b','2'): {'tenant':'b','owner':'u'}, ('a','3'): {'tenant':'a','owner':'other'}}
+        self.private_fixture = 'synthetic-only-private-field'
+        self.records = {('a','1'): {'tenant':'a','owner':'u','secret':self.private_fixture}, ('b','2'): {'tenant':'b','owner':'u'}, ('a','3'): {'tenant':'a','owner':'other'}}
         self.bucket = Bucket(10,1,lambda:0)
     def call(self, key='1', method='GET', identity=True):
         return handle(method,key,self.identity if identity else None,self.records,self.bucket)
@@ -13,7 +14,8 @@ class BoundaryTests(unittest.TestCase):
         status, headers, body = self.call()
         self.assertEqual(status,200)
         self.assertEqual(headers['Cache-Control'],'no-store')
-        self.assertNotIn('hidden',body)
+        self.assertNotIn(self.private_fixture,body)
+        self.assertNotIn('secret',body)
     def test_non_disclosure(self):
         self.assertEqual(self.call('2'),self.call('3'))
         self.assertEqual(self.call('2'),self.call('missing'))
