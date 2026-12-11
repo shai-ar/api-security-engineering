@@ -1,0 +1,3 @@
+# HTTP authorization boundary
+
+AI-assisted synthetic reference for issue #3. Depends on the thread-safe bucket in draft PR #5. Run python -m unittest discover -v. The tests include real loopback HTTP requests. Trusted middleware must inject lab.identity; request headers are not credentials. The example uses a shared process-local quota, not per-tenant or distributed quotas. No production authentication, TLS or deployment is provided. Missing and unauthorized objects return identical 404 bodies; this is not a timing-side-channel guarantee. The response exposes only the record identifier. Review authentication integration, exception coverage and quota isolation before deployment. Maintainer review pending.
